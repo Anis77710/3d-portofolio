@@ -899,7 +899,7 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
      <h3>Comments</h3>
     </div>
     <div class="giscus-wrap" id="giscusMount">
-     <p class="giscus-note"><strong>Comments run on GitHub Discussions (Giscus).</strong> They switch on once the repo details are filled in at the top of the page script. Setup takes a few minutes at <a href="https://giscus.app" target="_blank" rel="noopener">giscus.app</a>. Visitors sign in with GitHub to comment and react.</p>
+     <p class="giscus-note">Loading comments… Visitors sign in with GitHub to comment and react.</p>
     </div>
    </div>
   </div>
@@ -960,20 +960,15 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
 (function(){
 "use strict";
 /* ============================================================
-   GISCUS COMMENTS: EDIT THESE 4 LINES, NOTHING ELSE
-   1. Make a public GitHub repo under Anis77710 (replace YOUR_REPO
-      below with its name) and enable Discussions on it.
-   2. Install the giscus app on that repo: https://github.com/apps/giscus
-   3. Open https://giscus.app , enter the repo, and copy the
-      repo ID + category ID it generates into the lines below.
-   Until then the Comments panel shows a setup note instead of
-   loading a broken embed. Comments map to one Discussion
-   thread titled "guestbook".
+   GISCUS COMMENTS (GitHub Discussions)
+   Configured for Anis77710/3d-portofolio: Discussions enabled,
+   giscus app installed on that repo only, category "General".
+   Comments map to one Discussion thread titled "guestbook".
    ============================================================ */
-var GISCUS_REPO='Anis77710/YOUR_REPO';
-var GISCUS_REPO_ID='';
+var GISCUS_REPO='Anis77710/3d-portofolio';
+var GISCUS_REPO_ID='R_kgDOWdYK9A';
 var GISCUS_CATEGORY='General';
-var GISCUS_CATEGORY_ID='';
+var GISCUS_CATEGORY_ID='DIC_kwDOWdYK9M4DOGbb';
 document.documentElement.classList.add("js");
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function $(s,c){return (c||document).querySelector(s)}
