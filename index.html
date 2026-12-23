@@ -58,6 +58,13 @@ section{padding:120px 0 40px}
 .pl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#38bdf8);border-radius:99px;transition:width .15s ease}
 #plPct{font-size:20px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 #plMsg{font-size:13px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase}
+.pl-music{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:10px;padding:0 20px;text-align:center}
+.pl-music p{font-size:17px;font-weight:600;color:#e8eefc;margin:0}
+.pl-music .pl-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pl-music button{font:inherit;font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px;cursor:pointer;border:1px solid rgba(148,184,255,.35);background:rgba(56,130,246,.14);color:#e8eefc;transition:background .2s,transform .15s}
+.pl-music button:hover{background:rgba(56,130,246,.3)}
+.pl-music button:active{transform:scale(.97)}
+.pl-music button.primary{background:linear-gradient(90deg,#2563eb,#38bdf8);border-color:transparent;color:#fff}
 /* nav */
 /* liquid glass pill (measured): the pill itself carries no backdrop filter,
    so both layers below can see the page behind it. ::before is the centre,
@@ -726,6 +733,13 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
  <div class="pl-bar"><i id="plFill"></i></div>
  <div id="plPct">0%</div>
  <div id="plMsg">Loading assets...</div>
+ <div class="pl-music" id="plMusic">
+  <p>Play background music while you browse?</p>
+  <div class="pl-btns">
+   <button type="button" class="primary" id="plMusicYes">Yes, play music</button>
+   <button type="button" id="plMusicNo">No, keep silent</button>
+  </div>
+ </div>
 </div>
 
 <canvas class="topo" id="topo" aria-hidden="true"></canvas>
@@ -1298,19 +1312,21 @@ var soundBtn = $("#soundBtn");
    starts on the visitor's first tap/click/key instead. */
 var bgMusic = new Audio("background.mp3");
 bgMusic.loop=true; bgMusic.volume=0.35; bgMusic.preload="auto";
+var musicChosen=false;
 function startMusic(){
  if(!soundOn) return;
  var pr=bgMusic.play();
  if(pr&&pr.catch)pr.catch(function(){});
 }
-startMusic();
-["pointerdown","keydown","touchstart"].forEach(function(ev){
- document.addEventListener(ev,function(){ if(soundOn&&bgMusic.paused)startMusic(); },{passive:true});
-});
-soundBtn.addEventListener("click",function(){
- soundOn=!soundOn;
+function syncSoundBtn(){
  soundBtn.classList.toggle("muted",!soundOn);
- soundBtn.setAttribute("aria-pressed",String(soundOn));soundBtn.setAttribute("aria-label",soundOn?"Turn sound off":"Turn sound on");soundBtn.title=soundOn?"Turn sound off":"Turn sound on";
+ soundBtn.setAttribute("aria-pressed",String(soundOn));
+ soundBtn.setAttribute("aria-label",soundOn?"Turn sound off":"Turn sound on");
+ soundBtn.title=soundOn?"Turn sound off":"Turn sound on";
+}
+soundBtn.addEventListener("click",function(){
+ soundOn=!soundOn; musicChosen=true;
+ syncSoundBtn();
  if(soundOn){ startMusic(); click(640); }
  else{ bgMusic.pause(); }
 });
@@ -1320,12 +1336,20 @@ document.addEventListener("click",function(e){
 
 /* ---------- preloader ---------- */
 var pl=$("#preloader"), plFill=$("#plFill"), plPct=$("#plPct"), pct=0;
+function maybeLiftPreloader(){
+ if(pct>=100&&musicChosen)setTimeout(function(){pl.classList.add("done")},180);
+}
 var plTimer=setInterval(function(){
  pct=Math.min(100,pct+Math.random()*16+7);
  plFill.style.width=pct+"%"; plPct.textContent=Math.floor(pct)+"%";
- if(pct>=100){clearInterval(plTimer);setTimeout(function(){pl.classList.add("done")},180);}
+ if(pct>=100){clearInterval(plTimer);maybeLiftPreloader();}
 },80);
-setTimeout(function(){pl.classList.add("done")},2600);
+$("#plMusicYes").addEventListener("click",function(){
+ musicChosen=true; soundOn=true; syncSoundBtn(); startMusic(); maybeLiftPreloader();
+});
+$("#plMusicNo").addEventListener("click",function(){
+ musicChosen=true; soundOn=false; syncSoundBtn(); bgMusic.pause(); maybeLiftPreloader();
+});
 
 /* ---------- typewriter ---------- */
 var roles=["Data Annotator","Full Stack Developer","Web Designer","React & Three.js Enthusiast","AI Evaluation Specialist"];
