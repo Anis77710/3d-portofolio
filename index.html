@@ -932,7 +932,8 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
    <div class="contact-card reveal">
     <h3><span>Contact</span></h3>
     <p class="sub">Open to work in data annotation, AI evaluation, and full-stack web development. Based in Morang District, Nepal, on-site, hybrid, or remote.</p>
-    <form id="contactForm" novalidate>
+    <form id="contactForm" action="https://formsubmit.co/guragaianish870@gmail.com" method="POST" novalidate>
+     <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
      <div class="field" data-field>
       <label for="cfName">NAME</label>
       <input id="cfName" name="name" type="text" placeholder="Your name" autocomplete="name">
@@ -949,12 +950,12 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
       <p class="err">Please write a message (at least 10 characters).</p>
      </div>
      <button class="btn btn-primary send-btn" type="submit">Send Message <svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
-     <p class="form-note">Demo form: nothing is sent anywhere. Your message is kept in this tab only.</p>
+     <p class="form-note" id="formNote">Messages go directly to my inbox. I usually reply within a day or two.</p>
     </form>
     <div class="success" id="contactSuccess" role="status">
      <div class="tick">✓</div>
      <h4>Thanks for reaching out!</h4>
-     <p id="successText">Your message was saved in this tab. For a real reply, find me on LinkedIn.</p>
+     <p id="successText">Your message is on its way to my inbox.</p>
      <button class="btn btn-ghost" id="sendAnother" type="button">Send another</button>
     </div>
     <div class="findme-list">
@@ -1803,29 +1804,56 @@ trackList.addEventListener("scroll",function(){
  if(hint) hint.style.opacity=trackList.scrollTop+trackList.clientHeight>=trackList.scrollHeight-4?"0.35":"1";
 },{passive:true});
 
-/* ---------- contact form (in-tab only) ---------- */
+/* ---------- contact form (FormSubmit -> inbox) ---------- */
 function validateField(input,ok){
  var wrap=input.closest("[data-field]");
  wrap.classList.toggle("invalid",!ok);
  return ok;
 }
-var sentMessages=[];
 $("#contactForm").addEventListener("submit",function(e){
  e.preventDefault();
+ var form=this;
  var name=$("#cfName"),email=$("#cfEmail"),msg=$("#cfMsg");
  var ok=true;
  ok=validateField(name,name.value.trim().length>0)&&ok;
  ok=validateField(email,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))&&ok;
  ok=validateField(msg,msg.value.trim().length>=10)&&ok;
  if(!ok){click(300);return}
- sentMessages.push({name:name.value.trim(),email:email.value.trim(),message:msg.value.trim()});
- $("#successText").textContent="Thanks, "+name.value.trim().split(" ")[0]+"! Your message was saved in this tab (demo form, nothing was sent). For a real reply, find me on LinkedIn.";
- this.style.display="none";
- $("#contactSuccess").classList.add("show");
- click(760);
+ var btn=form.querySelector(".send-btn"),note=$("#formNote");
+ var btnHTML=btn.innerHTML;
+ btn.disabled=true;btn.textContent="Sending...";
+ fetch("https://formsubmit.co/ajax/guragaianish870@gmail.com",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify({
+   name:name.value.trim(),
+   email:email.value.trim(),
+   message:msg.value.trim(),
+   _replyto:email.value.trim(),
+   _subject:"New portfolio message from "+name.value.trim(),
+   _template:"table",
+   _captcha:"false",
+   _honey:form.querySelector("[name=_honey]").value
+  })
+ }).then(function(r){return r.json()}).then(function(data){
+  if(data&&(data.success===true||data.success==="true")){
+   $("#successText").textContent="Thanks, "+name.value.trim().split(" ")[0]+"! Your message is on its way to my inbox. I will reply to "+email.value.trim()+".";
+   form.style.display="none";
+   $("#contactSuccess").classList.add("show");
+   click(760);
+  }else{
+   throw new Error((data&&data.message)||"send failed");
+  }
+ }).catch(function(){
+  btn.disabled=false;btn.innerHTML=btnHTML;
+  if(note)note.textContent="Sorry, the message could not be sent. Please try again, or reach me on LinkedIn.";
+  click(300);
+ });
 });
 $("#sendAnother").addEventListener("click",function(){
  var f=$("#contactForm");f.reset();f.style.display="";
+ var b=f.querySelector(".send-btn");b.disabled=false;
+ if(!b.querySelector("svg"))b.innerHTML='Send Message <svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>';
  $$("[data-field]",f).forEach(function(w){w.classList.remove("invalid")});
  $("#contactSuccess").classList.remove("show");
 });
