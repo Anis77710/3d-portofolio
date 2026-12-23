@@ -2833,8 +2833,8 @@ try{
   /* one "Anish" per rest length: pitch = BAND_REST world units, name
      centred in the visible length (anchor is 60/70px above the canvas),
      lettering sized to the card so it never stretches with the pitch */
-  strapVisRest=Math.max(0.2,BAND_REST-(narrow?60:70)/PPU);
-  var nf=Math.max(0.12,Math.min(0.45,0.70*CARD_SCALE/BAND_REST));
+  strapVisRest=narrow?108/PPU:Math.max(0.2,BAND_REST-70/PPU);
+  var nf=Math.max(0.12,Math.min(0.45,(narrow?0.64:0.70)*CARD_SCALE/BAND_REST));
   if(Math.abs(nf-strapNameFrac)>0.004){
    strapNameFrac=nf;
    strapTexture(strapTex.image,strapNameFrac);strapTex.needsUpdate=true;
@@ -2987,13 +2987,13 @@ try{
  function poseEntrance(){
   var narrow=window.innerWidth<820;
   still=false; entrance=false; flip=null;
-  pos.x=rest.x+(narrow?0.4:0.85)*CARD_SCALE;
-  pos.y=rest.y+1.35*CARD_SCALE;
-  vel.x=0; vel.y=0;
-  tiltZs=restTilt+0.34; tiltVel=0; xTiltS=0.04;
-  rotY=-0.5; rotVelY=0; twistAngle=rotY; prevDisp=rotY;
-  stretchLen=ROPE_LEN;
-  layRope(0.35*CARD_SCALE);
+  pos.x=rest.x+(narrow?0.22:0.55)*CARD_SCALE;
+  pos.y=rest.y+2.05*CARD_SCALE;
+  vel.x=-(narrow?0.18:0.35)*CARD_SCALE; vel.y=-0.9*CARD_SCALE;
+  tiltZs=restTilt+0.22; tiltVel=-0.4; xTiltS=0.04;
+  rotY=-0.38; rotVelY=0; twistAngle=rotY; prevDisp=rotY;
+  stretchLen=ROPE_LEN+0.30*CARD_SCALE;
+  layRope(0.5*CARD_SCALE);
  }
 
  function resize(){
