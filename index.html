@@ -1293,11 +1293,26 @@ function click(freq){
  }catch(e){}
 }
 var soundBtn = $("#soundBtn");
+/* background music: starts with the page loading, loops, nav button stops it.
+   Browsers block sound autoplay, so if the first attempt is refused it
+   starts on the visitor's first tap/click/key instead. */
+var bgMusic = new Audio("background.mp3");
+bgMusic.loop=true; bgMusic.volume=0.35; bgMusic.preload="auto";
+function startMusic(){
+ if(!soundOn) return;
+ var pr=bgMusic.play();
+ if(pr&&pr.catch)pr.catch(function(){});
+}
+startMusic();
+["pointerdown","keydown","touchstart"].forEach(function(ev){
+ document.addEventListener(ev,function(){ if(soundOn&&bgMusic.paused)startMusic(); },{passive:true});
+});
 soundBtn.addEventListener("click",function(){
  soundOn=!soundOn;
  soundBtn.classList.toggle("muted",!soundOn);
  soundBtn.setAttribute("aria-pressed",String(soundOn));soundBtn.setAttribute("aria-label",soundOn?"Turn sound off":"Turn sound on");soundBtn.title=soundOn?"Turn sound off":"Turn sound on";
- if(soundOn) click(640);
+ if(soundOn){ startMusic(); click(640); }
+ else{ bgMusic.pause(); }
 });
 document.addEventListener("click",function(e){
  if(e.target.closest("a,button") && e.target.closest("#soundBtn")===null) click(520);
