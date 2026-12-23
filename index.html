@@ -2784,7 +2784,7 @@ try{
     preloader, and whenever the user actually touches it. Every other
     moment it sits frozen in an exact rest pose (still), no idle spin,
     no sway, no cursor parallax, no breeze in the ribbon. */
- var restTilt=-0.16, still=false, entrancePending=!reduced, entrance=false, stillRendered=false, entranceAt=0, swayStart=0;
+ var restTilt=-0.16, still=false, entrancePending=!reduced, entrance=false, stillRendered=false, entranceAt=0, swayStart=0, swayAmp=0.05, swayPhase=0, swayFreq=1.6, swayTiltOff=0;
  function pxToWorld(px,py){return {x:(px-canvasW/2)/PPU, y:0.1+(canvasH/2-py)/PPU}}
  function layoutRest(){
   var narrow=window.innerWidth<820;
@@ -2966,7 +2966,7 @@ try{
     Physics doesn't run again until the user touches the card, so this
     pose renders pixel-identical frame after frame. */
  function goStill(){
-  still=true; entrance=false; entrancePending=false; flip=null; swayStart=0;
+  still=true; entrance=false; entrancePending=false; flip=null; swayStart=0; swayAmp=0.05; swayPhase=0; swayFreq=1.6; swayTiltOff=0;
   pos.x=rest.x; pos.y=rest.y; vel.x=0; vel.y=0;
   tiltZs=restTilt; tiltVel=0; xTiltS=0.04;
   rotY=Math.round(rotY/Math.PI)*Math.PI; rotVelY=0;
@@ -3284,7 +3284,7 @@ try{
   if(!dragging){
    var amp=Math.hypot(Math.hypot(pos.x-rest.x,pos.y-rest.y),Math.hypot(vel.x,vel.y)/2.4);
    var calmAt=0.85*CARD_SCALE; /* scaled, so the phone's smaller swings calm at the same visual size */
-   if(amp<calmAt)calm=(calmAt-amp)/calmAt*3.2;
+   if(amp<calmAt)calm=(calmAt-amp)/calmAt*1.0;
   }
   if(dragging){
    /* the card centre can reach every hero edge, over the heading, partly
@@ -3298,7 +3298,7 @@ try{
    vel.y-=GRAV*dt;
    vel.x+=4.5*Math.tanh((rest.x-pos.x)*2.5)*dt;
    var sp=Math.hypot(vel.x,vel.y);
-   var damp=Math.exp(-(0.38+0.08*sp+calm+(entrance?0.55:0))*dt); vel.x*=damp; vel.y*=damp;
+   var damp=Math.exp(-(0.38+0.08*sp+calm+(entrance?0.3:0))*dt); vel.x*=damp; vel.y*=damp;
   }
   pos.x+=vel.x*dt; pos.y+=vel.y*dt;
   if(dragging){
@@ -3381,14 +3381,29 @@ try{
    if(over>0)twistAngle-=Math.sign(twistAngle)*Math.min(over,(0.25+over*0.5)*dt);
   }
   prevDisp=dispRotY;
-  /* once everything is within a few pixels and a fraction of a degree
-     of rest, stop for real. Nothing resumes from here on its own. */
+  /* when the swing has decayed to idle size, hand over to the idle
+     sway capturing the exact angle, angular velocity and natural
+     pendulum frequency: the idle motion is the same swing continuing,
+     so there is no stop in the middle and no restart. */
   if(!dragging&&!flip&&
-     Math.hypot(pos.x-rest.x,pos.y-rest.y)<0.03&&Math.hypot(vel.x,vel.y)<0.09&&
-     Math.abs(tiltZs-restTilt)<0.014&&Math.abs(tiltVel)<0.08&&
-     Math.abs(rotY-Math.round(rotY/Math.PI)*Math.PI)<0.014&&Math.abs(rotVelY)<0.09&&
+     Math.abs(rotY-Math.round(rotY/Math.PI)*Math.PI)<0.05&&Math.abs(rotVelY)<0.2&&
      Math.abs(twistAngle)<=Math.PI+0.03&&stretchLen<=ROPE_LEN+0.02){
-   goStill(); return;
+   var srr=Math.hypot(rest.x-anchor.x,rest.y-anchor.y);
+   var sth=Math.atan2(pos.x-anchor.x,anchor.y-pos.y);
+   var sthRest=Math.atan2(rest.x-anchor.x,anchor.y-rest.y);
+   var srel=sth-sthRest;
+   var sthDot=(Math.cos(sth)*vel.x+Math.sin(sth)*vel.y)/srr;
+   var sw=Math.sqrt(GRAV/srr);
+   var samp=Math.hypot(srel,sthDot/sw);
+   if(samp<=0.075){
+    swayAmp=Math.max(samp,0.02);
+    swayPhase=Math.atan2(srel,sthDot/sw);
+    swayFreq=sw;
+    swayTiltOff=tiltZs-(restTilt+srel*0.85);
+    swayStart=now;
+    still=true; entrance=false; entrancePending=false; flip=null;
+    return;
+   }
   }
   poseCard();
  }
@@ -3414,15 +3429,15 @@ try{
   /* touch-only means truly idle at rest: once the still pose (or the
      pre-entrance pose) is on screen, stop rendering entirely until a
      touch, flip, resize or font repaint wakes it, zero GPU at rest */
-  if(still&&!entrancePending&&window.innerWidth<820&&!reduced){
+  if(still&&!entrancePending&&!reduced){
    if(!swayStart)swayStart=now;
    var swayT=(now-swayStart)/1000;
-   var sway=Math.sin(swayT*1.6)*0.07*Math.min(1,swayT/1.2);
+   var sway=swayAmp*Math.sin(swayFreq*swayT+swayPhase);
    var sdx=rest.x-anchor.x, sdy=rest.y-anchor.y;
    var scs=Math.cos(sway), ssn=Math.sin(sway);
    pos.x=anchor.x+sdx*scs-sdy*ssn;
    pos.y=anchor.y+sdx*ssn+sdy*scs;
-   tiltZs=restTilt+sway*0.85;
+   tiltZs=restTilt+sway*0.85+swayTiltOff*Math.exp(-swayT*1.5);
    stillRendered=false;
   }
   if((still||entrancePending)&&stillRendered)return;
