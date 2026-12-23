@@ -647,7 +647,8 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
  section{padding:72px 0 16px}
  /* full-width nav pill: logo left, sound + menu right */
  nav{width:calc(100% - 32px);top:16px;justify-content:space-between;padding:6px 8px 6px 18px}
- nav a.nav-logo{display:block;padding:8px 2px;font-family:Archivo,sans-serif;font-size:20px;font-weight:900;letter-spacing:-.01em;color:#fff}
+ nav{position:fixed}
+ nav a.nav-logo{display:block;position:absolute;left:50%;transform:translateX(-50%);padding:8px 2px;font-family:Archivo,sans-serif;font-size:20px;font-weight:900;letter-spacing:-.01em;color:#fff;white-space:nowrap}
  nav a.nav-logo span{color:#38bdf8}
  #soundBtn,#menuBtn{flex:0 0 44px;width:44px;height:44px}
  #soundBtn{margin-left:auto}
@@ -655,15 +656,18 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
  /* hero: 3D badge first, centred copy below it */
  #home{min-height:0;padding-bottom:36px}
  .hero-grid{grid-template-columns:minmax(0,1fr);width:calc(100% - 40px);padding-top:88px;gap:10px}
- .stage{order:-1;height:min(calc(54svh + 98px),640px);min-height:440px;margin-top:0}
+ .stage{order:-1;height:min(calc(104vw + 157px),calc(48svh + 157px));min-height:480px;margin-top:0}
  .hero-copy{order:2;max-width:100%;margin:0 auto;text-align:center}
- .hero-copy p,.hero-copy .cta-row,.hero-copy .findme{display:none}
+ .hero-copy p{max-width:340px;margin:18px auto 0;font-size:16px;line-height:1.65}
+ .hero-copy .cta-row{justify-content:center;flex-wrap:nowrap;gap:12px;margin-top:28px}
+ .hero-copy .cta-row .btn{flex:1 1 0;max-width:165px;min-height:48px;padding:12px 10px}
+ .hero-copy .findme{justify-content:center;margin-top:30px}
  /* every grid stacks in one shrinkable column: nothing wider than screen */
  .about-grid,.duo,.proj-grid,.vid-grid,.contact-grid,.music{grid-template-columns:minmax(0,1fr)}
  .about-grid>*,.duo>*,.proj-grid>*,.vid-grid>*,.contact-grid>*,.music>*{min-width:0;max-width:100%}
  .about-left{text-align:center}
  .about-right p{overflow-wrap:break-word}
- .portrait{max-width:min(320px,100%)}
+ .portrait{width:min(300px,85%);max-width:85%}
  /* education / experience cards: logo above text */
  .edu-card{flex-direction:column;align-items:flex-start;min-height:0;padding:20px;gap:14px}
  .edu-ico{flex:0 0 auto}
@@ -699,7 +703,8 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
  #toTop{width:44px;height:44px;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 @media(max-width:520px){
- .hero-copy h1{font-size:38px}
+ .hero-copy h1{font-size:40px}
+ .type-line{font-size:18px}
  .tech-grid{gap:12px}
  .tech{min-height:124px;padding:14px 12px}
  .tech .t-ico{flex-basis:48px;width:48px;height:48px}
@@ -2794,7 +2799,7 @@ try{
      (142 + 0.103*vw) and height caps at 65.5% vh, which reproduces
      both windows; centre and top follow the same two-point fit.
      Mobile ~60% vh, capped at 88% vw, whole card below the copy. */
-  var targetH=narrow?Math.min(window.innerHeight*0.54,window.innerWidth*0.88/0.662)
+  var targetH=narrow?Math.min(window.innerHeight*0.48,window.innerWidth*1.04)
                     :Math.min(window.innerHeight*0.655,(142+window.innerWidth*0.103125)/0.662);
   CARD_SCALE=targetH/(3.58*PPU);
   TOP_OFF=2.14*CARD_SCALE;
@@ -2804,7 +2809,7 @@ try{
   var centrePx, centrePy;
   if(narrow){
    centrePx=canvasW*0.5;
-   centrePy=168+targetH/2;
+   centrePy=200+targetH/2;
   }else{
    centrePx=window.innerWidth*0.789-80;
    centrePy=153+window.innerHeight*0.0924+targetH/2;
@@ -3400,6 +3405,15 @@ try{
   /* touch-only means truly idle at rest: once the still pose (or the
      pre-entrance pose) is on screen, stop rendering entirely until a
      touch, flip, resize or font repaint wakes it, zero GPU at rest */
+  if(still&&!entrancePending&&window.innerWidth<820&&!reduced){
+   var sway=Math.sin(now*0.0016)*0.07;
+   var sdx=rest.x-anchor.x, sdy=rest.y-anchor.y;
+   var scs=Math.cos(sway), ssn=Math.sin(sway);
+   pos.x=anchor.x+sdx*scs-sdy*ssn;
+   pos.y=anchor.y+sdx*ssn+sdy*scs;
+   tiltZs=restTilt+sway*0.85;
+   stillRendered=false;
+  }
   if((still||entrancePending)&&stillRendered)return;
   poseCard();
   /* shadows trail the badge: the card's sits ~30px down and narrows as
