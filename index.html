@@ -655,7 +655,7 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
  /* hero: 3D badge first, centred copy below it */
  #home{min-height:0;padding-bottom:36px}
  .hero-grid{grid-template-columns:minmax(0,1fr);width:calc(100% - 40px);padding-top:88px;gap:10px}
- .stage{order:-1;height:min(calc(60svh + 48px),680px);min-height:460px;margin-top:0}
+ .stage{order:-1;height:min(calc(54svh + 98px),640px);min-height:440px;margin-top:0}
  .hero-copy{order:2;max-width:100%;margin:0 auto;text-align:center}
  .hero-copy p,.hero-copy .cta-row,.hero-copy .findme{display:none}
  /* every grid stacks in one shrinkable column: nothing wider than screen */
@@ -2794,7 +2794,7 @@ try{
      (142 + 0.103*vw) and height caps at 65.5% vh, which reproduces
      both windows; centre and top follow the same two-point fit.
      Mobile ~60% vh, capped at 88% vw, whole card below the copy. */
-  var targetH=narrow?Math.min(window.innerHeight*0.60,window.innerWidth*0.88/0.662)
+  var targetH=narrow?Math.min(window.innerHeight*0.54,window.innerWidth*0.88/0.662)
                     :Math.min(window.innerHeight*0.655,(142+window.innerWidth*0.103125)/0.662);
   CARD_SCALE=targetH/(3.58*PPU);
   TOP_OFF=2.14*CARD_SCALE;
@@ -2804,7 +2804,7 @@ try{
   var centrePx, centrePy;
   if(narrow){
    centrePx=canvasW*0.5;
-   centrePy=128+targetH/2;
+   centrePy=168+targetH/2;
   }else{
    centrePx=window.innerWidth*0.789-80;
    centrePy=153+window.innerHeight*0.0924+targetH/2;
