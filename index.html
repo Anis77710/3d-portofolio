@@ -932,8 +932,9 @@ nav a:focus-visible{outline-offset:-2px;border-radius:999px}
    <div class="contact-card reveal">
     <h3><span>Contact</span></h3>
     <p class="sub">Open to work in data annotation, AI evaluation, and full-stack web development. Based in Morang District, Nepal, on-site, hybrid, or remote.</p>
-    <form id="contactForm" action="https://formsubmit.co/7dce7bf5922b072ba5f19bdd8f513985" method="POST" novalidate>
-     <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+    <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
+     <input type="hidden" name="access_key" value="8799a4f1-1d2a-46c9-8b7e-5a82688731b0">
+     <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
      <div class="field" data-field>
       <label for="cfName">NAME</label>
       <input id="cfName" name="name" type="text" placeholder="Your name" autocomplete="name">
@@ -1804,7 +1805,7 @@ trackList.addEventListener("scroll",function(){
  if(hint) hint.style.opacity=trackList.scrollTop+trackList.clientHeight>=trackList.scrollHeight-4?"0.35":"1";
 },{passive:true});
 
-/* ---------- contact form (FormSubmit -> inbox) ---------- */
+/* ---------- contact form (Web3Forms -> inbox) ---------- */
 function validateField(input,ok){
  var wrap=input.closest("[data-field]");
  wrap.classList.toggle("invalid",!ok);
@@ -1822,18 +1823,17 @@ $("#contactForm").addEventListener("submit",function(e){
  var btn=form.querySelector(".send-btn"),note=$("#formNote");
  var btnHTML=btn.innerHTML;
  btn.disabled=true;btn.textContent="Sending...";
- fetch("https://formsubmit.co/ajax/7dce7bf5922b072ba5f19bdd8f513985",{
+ fetch("https://api.web3forms.com/submit",{
   method:"POST",
   headers:{"Content-Type":"application/json","Accept":"application/json"},
   body:JSON.stringify({
+   access_key:"8799a4f1-1d2a-46c9-8b7e-5a82688731b0",
    name:name.value.trim(),
    email:email.value.trim(),
    message:msg.value.trim(),
-   _replyto:email.value.trim(),
-   _subject:"New portfolio message from "+name.value.trim(),
-   _template:"table",
-   _captcha:"false",
-   _honey:form.querySelector("[name=_honey]").value
+   subject:"New portfolio message from "+name.value.trim(),
+   from_name:"Anish Guragain Portfolio",
+   replyto:email.value.trim()
   })
  }).then(function(r){return r.json()}).then(function(data){
   if(data&&(data.success===true||data.success==="true")){
