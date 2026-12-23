@@ -2784,7 +2784,7 @@ try{
     preloader, and whenever the user actually touches it. Every other
     moment it sits frozen in an exact rest pose (still), no idle spin,
     no sway, no cursor parallax, no breeze in the ribbon. */
- var restTilt=-0.16, still=false, entrancePending=!reduced, entrance=false, stillRendered=false, entranceAt=0;
+ var restTilt=-0.16, still=false, entrancePending=!reduced, entrance=false, stillRendered=false, entranceAt=0, swayStart=0;
  function pxToWorld(px,py){return {x:(px-canvasW/2)/PPU, y:0.1+(canvasH/2-py)/PPU}}
  function layoutRest(){
   var narrow=window.innerWidth<820;
@@ -2966,7 +2966,7 @@ try{
     Physics doesn't run again until the user touches the card, so this
     pose renders pixel-identical frame after frame. */
  function goStill(){
-  still=true; entrance=false; entrancePending=false; flip=null;
+  still=true; entrance=false; entrancePending=false; flip=null; swayStart=0;
   pos.x=rest.x; pos.y=rest.y; vel.x=0; vel.y=0;
   tiltZs=restTilt; tiltVel=0; xTiltS=0.04;
   rotY=Math.round(rotY/Math.PI)*Math.PI; rotVelY=0;
@@ -2987,13 +2987,19 @@ try{
  function poseEntrance(){
   var narrow=window.innerWidth<820;
   still=false; entrance=false; flip=null;
-  pos.x=rest.x+(narrow?0.22:0.55)*CARD_SCALE;
-  pos.y=rest.y+2.05*CARD_SCALE;
-  vel.x=-(narrow?0.18:0.35)*CARD_SCALE; vel.y=-0.9*CARD_SCALE;
-  tiltZs=restTilt+0.22; tiltVel=-0.4; xTiltS=0.04;
-  rotY=-0.38; rotVelY=0; twistAngle=rotY; prevDisp=rotY;
-  stretchLen=ROPE_LEN+0.30*CARD_SCALE;
-  layRope(0.5*CARD_SCALE);
+  var th=narrow?0.72:0.55;
+  var rdx=rest.x-anchor.x, rdy=rest.y-anchor.y;
+  var th0=Math.atan2(rdx,-rdy), rr=Math.hypot(rdx,rdy);
+  var th1=th0+th;
+  pos.x=anchor.x+rr*Math.sin(th1);
+  pos.y=anchor.y-rr*Math.cos(th1);
+  var angVel=-0.5;
+  vel.x=-(pos.y-anchor.y)*angVel;
+  vel.y=(pos.x-anchor.x)*angVel;
+  tiltZs=restTilt+0.20; tiltVel=-0.25; xTiltS=0.04;
+  rotY=-0.18; rotVelY=0; twistAngle=rotY; prevDisp=rotY;
+  stretchLen=ROPE_LEN;
+  layRope(0);
  }
 
  function resize(){
@@ -3292,7 +3298,7 @@ try{
    vel.y-=GRAV*dt;
    vel.x+=4.5*Math.tanh((rest.x-pos.x)*2.5)*dt;
    var sp=Math.hypot(vel.x,vel.y);
-   var damp=Math.exp(-(0.38+0.08*sp+calm)*dt); vel.x*=damp; vel.y*=damp;
+   var damp=Math.exp(-(0.38+0.08*sp+calm+(entrance?0.55:0))*dt); vel.x*=damp; vel.y*=damp;
   }
   pos.x+=vel.x*dt; pos.y+=vel.y*dt;
   if(dragging){
@@ -3319,8 +3325,9 @@ try{
    }
   }
   /* screen edges are the only walls, and they're soft */
-  if(pos.x>vh.x+0.1){pos.x=vh.x+0.1;vel.x*=-0.35}
-  if(pos.x<-vh.x-0.1){pos.x=-vh.x-0.1;vel.x*=-0.35}
+  var wallX=vh.x+(entrance?1.6:0.1);
+  if(pos.x>wallX){pos.x=wallX;vel.x*=-0.35}
+  if(pos.x<-wallX){pos.x=-wallX;vel.x*=-0.35}
   if(pos.y>0.1+vh.y){pos.y=0.1+vh.y;vel.y*=-0.35}
   if(pos.y<0.1-vh.y){pos.y=0.1-vh.y;vel.y*=-0.35}
   /* The card is its own pendulum hanging from the ring pivot, and that
@@ -3344,7 +3351,7 @@ try{
    /* free, it's a pendulum on the ring: aligned with the strap at the
       turning points, leading it by 9-11 degrees through the bottom
       crossing, where the speed is */
-   tiltTarget=swing+Math.max(-0.2,Math.min(0.2,vel.x*0.037));
+   tiltTarget=(entrance?swing*0.35:swing)+Math.max(-0.2,Math.min(0.2,vel.x*0.037));
   }
   tiltTarget=Math.max(-1.2,Math.min(1.2,tiltTarget+tiltBias));
   tiltVel+=((tiltTarget-tiltZs)*26-tiltVel*(5.2+calm*2.6))*dt;
@@ -3408,7 +3415,9 @@ try{
      pre-entrance pose) is on screen, stop rendering entirely until a
      touch, flip, resize or font repaint wakes it, zero GPU at rest */
   if(still&&!entrancePending&&window.innerWidth<820&&!reduced){
-   var sway=Math.sin(now*0.0016)*0.07;
+   if(!swayStart)swayStart=now;
+   var swayT=(now-swayStart)/1000;
+   var sway=Math.sin(swayT*1.6)*0.07*Math.min(1,swayT/1.2);
    var sdx=rest.x-anchor.x, sdy=rest.y-anchor.y;
    var scs=Math.cos(sway), ssn=Math.sin(sway);
    pos.x=anchor.x+sdx*scs-sdy*ssn;
