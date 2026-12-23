@@ -2784,7 +2784,7 @@ try{
     preloader, and whenever the user actually touches it. Every other
     moment it sits frozen in an exact rest pose (still), no idle spin,
     no sway, no cursor parallax, no breeze in the ribbon. */
- var restTilt=-0.16, still=false, entrancePending=!reduced, entrance=false, stillRendered=false;
+ var restTilt=-0.16, still=false, entrancePending=!reduced, entrance=false, stillRendered=false, entranceAt=0;
  function pxToWorld(px,py){return {x:(px-canvasW/2)/PPU, y:0.1+(canvasH/2-py)/PPU}}
  function layoutRest(){
   var narrow=window.innerWidth<820;
@@ -3395,7 +3395,8 @@ try{
      the page loaded scrolled past the hero it simply waits, still in
      its starting pose, until the hero is first on screen. */
   if(entrancePending&&pl.classList.contains("done")){
-   entrancePending=false; entrance=true; acc=0;
+   if(!entranceAt)entranceAt=now+300;
+   if(now>=entranceAt){entrancePending=false; entrance=true; acc=0;}
   }
   if(!still&&!entrancePending){
    acc+=dt;
