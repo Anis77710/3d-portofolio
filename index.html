@@ -2778,7 +2778,7 @@ try{
 
  /* physics state: free drag + pendulum swing on a verlet ribbon */
  var rest={x:0.15,y:-0.55}, pos={x:rest.x,y:rest.y}, vel={x:0,y:0};
- var ROPE_LEN=3.11, BAND_REST=3.15, bandLen=3.15, GRAV=14, CARD_SCALE=0.87, TOP_OFF=1.86, tiltBias=-0.1;
+ var ROPE_LEN=3.11, BAND_REST=3.15, bandLen=3.15, GRAV=14, CARD_SCALE=0.87, TOP_OFF=1.86, tiltBias=-0.1, CLIP_OFF=0.31;
  var PPU=160, canvasW=1200, canvasH=900;
  /* the badge moves only twice over: one entrance drop after the
     preloader, and whenever the user actually touches it. Every other
@@ -2804,7 +2804,8 @@ try{
   CARD_SCALE=targetH/(3.58*PPU);
   TOP_OFF=2.14*CARD_SCALE;
   cardGroup.scale.setScalar(CARD_SCALE);
-  clip.scale.setScalar(CARD_SCALE);
+  CLIP_OFF=narrow?0.14:0.31;
+  clip.scale.set(CARD_SCALE,CARD_SCALE*(narrow?0.45:1),CARD_SCALE);
   tiltBias=-0.015;
   var centrePx, centrePy;
   if(narrow){
@@ -2827,7 +2828,7 @@ try{
   var topRestX=rest.x-Math.sin(restTilt)*TOP_OFF, topRestY=rest.y+Math.cos(restTilt)*TOP_OFF;
   ROPE_LEN=Math.hypot(topRestX-anchor.x,topRestY-anchor.y);
   var pivX=rest.x-Math.sin(restTilt)*1.86*CARD_SCALE, pivY=rest.y+Math.cos(restTilt)*1.86*CARD_SCALE;
-  BAND_REST=Math.hypot(pivX-anchor.x,pivY-anchor.y)-0.31*CARD_SCALE;
+  BAND_REST=Math.hypot(pivX-anchor.x,pivY-anchor.y)-CLIP_OFF*CARD_SCALE;
   bandLen=BAND_REST;
   /* one "Anish" per rest length: pitch = BAND_REST world units, name
      centred in the visible length (anchor is 60/70px above the canvas),
@@ -2947,7 +2948,7 @@ try{
   tmpPivot.set(0,1.86,0.02); cardGroup.localToWorld(tmpPivot);
   /* the ribbon ends at the top of the clamp, which sits up the ribbon's
      own direction from the pivot, not up the card's */
-  tmpTop.copy(tmpPivot).addScaledVector(ribbonUp,0.31*CARD_SCALE);
+  tmpTop.copy(tmpPivot).addScaledVector(ribbonUp,CLIP_OFF*CARD_SCALE);
  }
  function layRope(sag){
   poseCard();
@@ -3147,9 +3148,9 @@ try{
   var dx=P.x-A.x, dy=P.y-A.y, dz=P.z-A.z;
   var dP=Math.hypot(dx,dy,dz)||0.001;
   /* clamp top, up the line toward the anchor from the ring pivot */
-  var C=new THREE.Vector3(P.x-dx/dP*0.31*CARD_SCALE,
-                          P.y-dy/dP*0.31*CARD_SCALE,
-                          P.z-dz/dP*0.31*CARD_SCALE);
+  var C=new THREE.Vector3(P.x-dx/dP*CLIP_OFF*CARD_SCALE,
+                          P.y-dy/dP*CLIP_OFF*CARD_SCALE,
+                          P.z-dz/dP*CLIP_OFF*CARD_SCALE);
   var d=Math.hypot(C.x-A.x,C.y-A.y,C.z-A.z);
   var L=Math.max(BAND_REST,d), slack=L-d;
   bandLen=L;
